@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8e8ed">
+  <meta name="description" content="A Birthday Story — một thế giới nhỏ dành tặng Khánh Vy, 25.01.2027.">
+  <title>A Birthday Story — Khánh Vy</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8C%B7%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+      "@dimforge/rapier3d-compat": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+  <main id="game-root" aria-label="A Birthday Story">
+    <div id="scene-host"></div>
+    <div class="vignette"></div>
+    <header class="topbar">
+      <div class="brand-lockup"><span class="brand-flower">✿</span><div><strong>A Birthday Story</strong><small>for Khánh Vy · 25.01.2027</small></div></div>
+      <div class="top-meta"><span id="real-date">--</span><span class="meta-separator">•</span><span id="real-weekday">--</span><span class="meta-separator">•</span><span id="world-clock">--:--</span></div>
+      <button class="icon-button" id="journal-button" title="Nhật ký" aria-label="Mở nhật ký">☷</button>
+    </header>
+
+    <section class="scene-title" aria-live="polite"><span class="scene-kicker" id="scene-kicker">CHAPTER 01</span><h1 id="scene-name">Phòng mở đầu</h1><p id="scene-subtitle">Có những điều nhỏ bé đang chờ được tìm thấy.</p></section>
+
+    <div class="reticle" id="reticle"><span></span></div>
+    <div id="look-label" class="look-label" hidden></div>
+
+    <section class="objective-panel" id="objective-panel">
+      <span class="objective-dot"></span><div><small>ĐIỀU CẦN KHÁM PHÁ</small><strong id="objective-text">Hãy nhìn quanh căn phòng.</strong></div>
+    </section>
+
+    <section class="interact-panel" id="interact-panel" hidden>
+      <div class="interact-copy"><small id="interact-type">CÓ THỂ TƯƠNG TÁC</small><strong id="interact-name">Đồ vật</strong></div>
+      <button id="interact-button" class="primary-button">Tương tác <kbd>E</kbd></button>
+    </section>
+
+    <section class="bottom-hud" id="bottom-hud">
+      <div class="hand-slots" aria-label="Hai ô cầm vật phẩm">
+        <button class="hand-slot active" data-slot="0"><span class="slot-number">1</span><span class="slot-icon">＋</span><small id="slot-name-0">Tay trái</small></button>
+        <button class="hand-slot" data-slot="1"><span class="slot-number">2</span><span class="slot-icon">＋</span><small id="slot-name-1">Tay phải</small></button>
+      </div>
+      <div class="bottom-actions">
+        <button class="round-action" id="grab-button" title="Cầm / thả vật phẩm"><span>✋</span><small>Cầm</small></button>
+        <button class="round-action" id="place-button" title="Bật chế độ đặt vật phẩm"><span>▦</span><small>Đặt đồ</small></button>
+        <button class="round-action" id="phone-button" title="Điện thoại"><span>▣</span><small>Điện thoại</small></button>
+        <button class="round-action" id="sound-button" title="Âm thanh"><span>♫</span><small>Âm thanh</small></button>
+      </div>
+      <div class="help-hint"><span>GIỮ & KÉO ĐỂ XOAY 360°</span><span><kbd>E</kbd> Tương tác · <kbd>G</kbd> Cầm · <kbd>Q</kbd>/<kbd>R</kbd> Xoay</span></div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="fade-layer" id="fade-layer"></div>
+
+    <section class="modal-screen show" id="welcome-modal">
+      <div class="welcome-card">
+        <div class="welcome-art"><span class="art-star star-a">✦</span><span class="art-star star-b">✧</span><span class="art-heart">♡</span><span class="art-flower">✿</span><div class="art-window"></div><div class="art-cake"><i></i><i></i><i></i><b></b></div></div>
+        <p class="eyebrow">25 JANUARY 2027 · A LITTLE SURPRISE</p>
+        <h2>Một thế giới nhỏ,<br><em>dành riêng cho Vy.</em></h2>
+        <p class="welcome-description">Hãy đi chậm thôi. Nhìn quanh, chạm vào những món đồ, đọc những dòng tin nhắn và khám phá điều đang chờ ở cuối căn nhà.</p>
+        <div class="welcome-details"><span>✿ 5 căn phòng bí mật</span><span>♡ Những câu chuyện lựa chọn</span><span>♪ Một bài hát dành tặng</span></div>
+        <button id="start-button" class="primary-button start-button">Bước vào câu chuyện <span>↗</span></button>
+        <small class="welcome-footnote">Trải nghiệm tốt nhất khi bật âm thanh · Xoay màn hình ngang trên điện thoại</small>
+      </div>
+    </section>
+
+    <section class="modal-screen" id="dialogue-modal">
+      <div class="dialogue-card">
+        <div class="modal-heading"><div><span class="eyebrow" id="dialogue-stage">TIN NHẮN MỚI</span><h2 id="dialogue-title">Một tin nhắn vừa đến</h2></div><button class="close-button" data-close="dialogue-modal" aria-label="Đóng">×</button></div>
+        <div class="chat-thread" id="chat-thread"></div>
+        <div class="choice-heading"><span id="choice-prompt">Bạn sẽ trả lời thế nào?</span><small id="choice-counter">01 / 10</small></div>
+        <div class="choice-grid" id="choice-grid"></div>
+        <div class="dialogue-footer"><span>♡ Câu trả lời sẽ tạo nên câu chuyện của riêng bạn.</span><button id="dialogue-continue" class="text-button" hidden>Tiếp tục khám phá →</button></div>
+      </div>
+    </section>
+
+    <section class="modal-screen" id="phone-modal">
+      <div class="phone-shell">
+        <div class="phone-island"></div>
+        <div class="phone-status"><span id="phone-time">09:41</span><span>● ● ● ▰</span></div>
+        <div class="phone-header"><div><small id="phone-date">--</small><h2>Điện thoại</h2></div><button class="close-button" data-close="phone-modal">×</button></div>
+        <div class="phone-wallpaper">
+          <div class="phone-app-grid">
+            <button class="app-icon" id="app-ansel"><span class="app-facebook">f</span><small>Ansel Pharos</small></button>
+            <button class="app-icon" id="app-vy"><span class="app-facebook">f</span><small>Khánh Vy</small></button>
+            <button class="app-icon" id="app-spotify"><span class="app-spotify">≋</span><small>Spotify</small></button>
+            <button class="app-icon" id="app-song"><span class="app-song">♫</span><small>Bài hát</small></button>
+            <button class="app-icon" id="app-messages"><span class="app-messages">✉</span><small>Tin nhắn</small></button>
+            <button class="app-icon" id="app-notes"><span class="app-notes">▤</span><small>Ghi chú</small></button>
+          </div>
+          <div class="phone-widget"><small>MỘT ĐIỀU NHỎ</small><strong>Hôm nay là ngày đặc biệt.</strong><span>Đừng quên mỉm cười nhé ♡</span></div>
+          <div class="music-widget"><div class="music-cover">♫</div><div><strong>Happy Birthday To You</strong><small>Phúc An · Voice note</small></div><button id="phone-play-song">▶</button></div>
+        </div>
+        <div class="phone-home-indicator"></div>
+      </div>
+    </section>
+
+    <section class="modal-screen" id="audio-modal">
+      <div class="content-card narrow-card"><div class="modal-heading"><div><span class="eyebrow">VOICE NOTE</span><h2>Happy Birthday To You</h2></div><button class="close-button" data-close="audio-modal">×</button></div><div class="audio-art">♫</div><p class="audio-caption">Một đoạn giọng hát được gửi riêng cho ngày hôm nay.</p><audio id="birthday-audio" controls preload="metadata" src="./assets/audio/Happy_Birthday_To_You.m4a"></audio><p class="fine-print">Nếu trình duyệt chặn tự phát, hãy nhấn nút phát.</p></div>
+    </section>
+
+    <section class="modal-screen" id="journal-modal">
+      <div class="content-card"><div class="modal-heading"><div><span class="eyebrow">YOUR JOURNAL</span><h2>Nhật ký hành trình</h2></div><button class="close-button" data-close="journal-modal">×</button></div><div id="journal-content" class="journal-content"></div><div class="journal-profiles"><div><small>KHÁNH VY</small><strong>25.01.2008</strong><span>1m56 · 45kg</span></div><div><small>PHÚC AN</small><strong>07.04.2008</strong><span>1m70 · 55kg</span></div></div></div>
+    </section>
+
+    <section class="modal-screen" id="puzzle-modal">
+      <div class="content-card narrow-card"><div class="modal-heading"><div><span class="eyebrow">THE LITTLE SECRET</span><h2>Chiếc hộp bí mật</h2></div><button class="close-button" data-close="puzzle-modal">×</button></div><p class="puzzle-question">Có ba ngôi sao trên tờ giấy. Hãy chọn ngôi sao được khoanh tròn trong ghi chú.</p><div class="star-choices"><button data-star="1">✦</button><button data-star="2">✧</button><button data-star="3">✷</button></div><small class="fine-print" id="puzzle-feedback">Một gợi ý nho nhỏ: hãy nhìn kỹ vật phẩm vừa tìm được.</small></div>
+    </section>
+
+    <section class="modal-screen" id="cake-modal">
+      <div class="content-card narrow-card"><div class="modal-heading"><div><span class="eyebrow">MAKE A WISH</span><h2>Thổi nến sinh nhật</h2></div><button class="close-button" data-close="cake-modal">×</button></div><div class="audio-art">🎂</div><p class="audio-caption">Ước một điều thật đẹp rồi thổi tắt những ngọn nến nhé.</p><div class="birthday-actions"><button class="secondary-button" id="relight-candles">✧ Thắp nến</button><button class="primary-button" id="manual-blow">Thổi nến</button><button class="secondary-button" id="mic-blow">Dùng microphone</button></div><small class="fine-print" id="mic-status">Microphone cần được cấp quyền và hoạt động trên HTTPS hoặc localhost.</small></div>
+    </section>
+
+    <section class="modal-screen" id="clock-modal">
+      <div class="content-card narrow-card"><div class="modal-heading"><div><span class="eyebrow">WALL CLOCK</span><h2>Chỉnh giờ</h2></div><button class="close-button" data-close="clock-modal">×</button></div><p class="audio-caption">Chỉnh giờ trên chiếc đồng hồ. Khi đặt lại, kim sẽ tiếp tục chạy.</p><div class="clock-adjust"><button class="secondary-button" id="clock-minus">− 1 giờ</button><strong id="clock-adjust-value">--:--</strong><button class="secondary-button" id="clock-plus">+ 1 giờ</button></div><button class="primary-button" id="clock-finish">Hoàn tất và treo lại</button></div>
+    </section>
+
+    <section class="modal-screen" id="birthday-modal">
+      <div class="content-card birthday-card"><div class="modal-heading"><div><span class="eyebrow">ROOM 05 · BIRTHDAY CELEBRATION</span><h2>Thêm người vào khoảnh khắc này</h2></div><button class="close-button" data-close="birthday-modal">×</button></div><p>Ảnh khuôn mặt sẽ được dùng làm texture trên đầu nhân vật 3D trong cảnh này. Ảnh được xử lý ngay trên thiết bị.</p><div class="avatar-form"><label>Tên hiển thị<input id="avatar-name" maxlength="24" placeholder="Tên nhân vật"></label><label>Ảnh khuôn mặt<input id="avatar-face" type="file" accept="image/*"></label><div class="avatar-coordinates"><label>Vị trí ngang <input id="avatar-x" type="range" min="-4" max="4" step="0.25" value="-1.5"></label><label>Vị trí sâu <input id="avatar-z" type="range" min="-4" max="4" step="0.25" value="-1"></label></div><button class="primary-button" id="add-avatar">Thêm nhân vật vào phòng</button></div><div class="avatar-list" id="avatar-list"></div><div class="birthday-actions"><button class="secondary-button" id="selfie-button">◎ Chụp selfie nhóm</button><button class="secondary-button" id="open-documents">♡ Xem hai tờ giấy</button></div><small class="fine-print">Nhân vật và ảnh tải lên chỉ được giữ trong phiên chơi hiện tại, không tải lên máy chủ.</small></div>
+    </section>
+
+    <section class="modal-screen" id="documents-modal">
+      <div class="content-card document-card"><div class="modal-heading"><div><span class="eyebrow">A LITTLE PROMISE</span><h2>Hai tờ giấy viết tay</h2></div><button class="close-button" data-close="documents-modal">×</button></div><div class="paper-pair"><article class="paper"><small>GIẤY KẾT HÔN TỰ VIẾT · SỐ 01</small><h3>Chúng mình</h3><p>Hôm nay, chúng mình tự viết một lời hứa ngây ngô: hãy luôn tử tế, biết lắng nghe và giữ lại những điều vui vẻ.</p><div class="finger-marks" aria-label="Hai họa tiết dấu vân tay minh họa"><i></i><i></i></div><div class="signatures overlap-signature"><span>Long &amp; Vy</span><span>Vy &amp; Long</span></div><small class="paper-foot">Một kỷ niệm tưởng tượng, không phải giấy tờ pháp lý.</small></article><article class="paper"><small>GIẤY KẾT HÔN TỰ VIẾT · SỐ 02</small><h3>Một ngày đáng nhớ</h3><p>Nếu có lúc giận dỗi, hãy nhớ rằng chúng mình đã từng cùng cười vì những chuyện rất nhỏ.</p><div class="finger-marks" aria-label="Hai họa tiết dấu vân tay minh họa"><i></i><i></i></div><div class="signatures overlap-signature"><span>Vy &amp; Long</span><span>Long &amp; Vy</span></div><small class="paper-foot">Những dấu ấn là họa tiết minh họa.</small></article></div></div>
+    </section>
+
+    <section class="modal-screen" id="selfie-modal">
+      <div class="content-card narrow-card"><div class="modal-heading"><div><span class="eyebrow">A MEMORY TO KEEP</span><h2>Bức ảnh của chúng mình</h2></div><button class="close-button" data-close="selfie-modal">×</button></div><img id="selfie-preview" alt="Ảnh selfie nhóm"/><button class="primary-button" id="download-selfie">Tải ảnh selfie xuống</button></div>
+    </section>
+
+    <section class="modal-screen" id="ending-modal">
+      <div class="ending-card"><span class="ending-flower">✿</span><p class="eyebrow">A BICYCLE RIDE · THE END</p><h2>Chuyến đi nhỏ<br><em>của hai người.</em></h2><div class="ending-lines" id="ending-lines"></div><p class="ending-signature">Made with care · 25.01.2027</p><button class="secondary-button" id="restart-button">Xem lại từ đầu</button></div>
+    </section>
+
+    <div class="mobile-controls"><button id="mobile-interact">E · Tương tác</button><button id="mobile-grab">✋ Cầm</button><button id="mobile-drop">↧ Thả</button></div>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
